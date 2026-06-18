@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NatureDecode - Smart Food Analysis</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🥗</span>
+                <span class="logo-text">NatureDecode</span>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-page="home">Home</button>
+                <button class="nav-btn" data-page="barcode">Barcode</button>
+                <button class="nav-btn" data-page="dashboard">Dashboard</button>
+                <button class="nav-btn" data-page="compare">Compare</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Page -->
+        <section id="home-page" class="page active">
+            <div class="hero">
+                <h1>Decode Your Food</h1>
+                <p>Scan, analyze, and understand what you're really eating</p>
+            </div>
+
+
+
+            <!-- Scan Options -->
+            <div class="scan-options">
+                <div class="scan-card main-scan-card" id="ocr-scan-card">
+                    <div class="scan-icon">🏷️</div>
+                    <h3>Label OCR Analysis</h3>
+                    <p>Upload a clear photo of the ingredients list or nutrition label</p>
+                    <div class="upload-area" id="upload-area">
+                        <input type="file" id="label-upload" accept="image/*" hidden>
+                        <div class="upload-placeholder">
+                            <span class="upload-icon">📤</span>
+                            <p>Click to upload or drag & drop image</p>
+                            <span class="file-types">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                        <img id="upload-preview" class="upload-preview" alt="Preview">
+                    </div>
+                    <button class="btn btn-primary btn-large" id="analyze-image-btn" disabled>Analyze Ingredients</button>
+                    <p class="helper-text">Requires OpenRouter API key in .env</p>
+                </div>
+
+                <div class="search-divider">
+                    <span>OR</span>
+                </div>
+
+                <div class="scan-card search-card">
+                    <div class="scan-icon">🔍</div>
+                    <h3>Search Product</h3>
+                    <p>Don't have an image? Search for any food product by name</p>
+                    <div class="search-input-group">
+                        <input type="text" id="product-search-input" placeholder="e.g. Nutella, Maggi, Oreo..." class="input-field">
+                        <button class="btn btn-secondary" id="search-product-btn">Search AI</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Product Results (Shared) -->
+        <div id="product-results" class="results-container hidden main-content-width">
+            <div class="results-header">
+                <h2 id="product-name">Product Name</h2>
+                <span class="brand-badge" id="product-brand">Brand</span>
+                <button class="btn btn-small btn-outline" id="new-scan-btn">New Scan</button>
+            </div>
+
+            <div class="results-grid">
+                <!-- Health Score Card -->
+                <div class="result-card health-score-card">
+                    <h3>Health Score</h3>
+                    <div class="score-display">
+                        <div class="score-circle" id="health-score-circle">
+                            <span class="score-value" id="health-score-value">0</span>
+                            <span class="score-label">/100</span>
+                        </div>
+                    </div>
+                    <div class="score-indicators" id="score-indicators">
+                        <!-- Dynamic indicators -->
+                    </div>
+                </div>
+
+                <!-- AI Insights Card -->
+                <div class="result-card ai-insights-card hidden" id="ai-insights-section">
+                    <h3>✨ AI Health Analysis</h3>
+                    <div class="ai-insights-content" id="ai-insights-content">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Nutrition Facts -->
+                <div class="result-card">
+                    <h3>Nutrition Facts</h3>
+                    <div class="nutrition-grid" id="nutrition-facts">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Ingredients -->
+                <div class="result-card ingredients-card">
+                    <h3>Ingredients</h3>
+                    <div class="ingredients-list" id="ingredients-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Allergens -->
+                <div class="result-card allergens-card">
+                    <h3>Allergens</h3>
+                    <div class="allergens-list" id="allergens-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="explain-ingredients-btn">🔍 Explain Ingredients</button>
+                <button class="btn btn-secondary" id="find-alternatives-btn">🌿 Find Alternatives</button>
+                <button class="btn btn-secondary" id="generate-recipe-btn">👨‍🍳 Generate Recipe</button>
+                <button class="btn btn-outline" id="save-product-btn">💾 Save</button>
+            </div>
+
+            <!-- Ingredient Explainer -->
+            <div id="ingredient-explainer" class="explainer-section hidden">
+                <h3>🔍 Ingredient Analysis</h3>
+                <div class="explainer-grid" id="explainer-grid">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+
+            <!-- Natural Alternatives -->
+            <div id="alternatives-section" class="alternatives-section hidden">
+                <h3>🌿 Natural Alternatives</h3>
+                <div class="alternatives-grid" id="alternatives-grid">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+
+            <!-- Recipe Generator -->
+            <div id="recipe-section" class="recipe-section hidden">
+                <h3>👨‍🍳 Homemade Recipe</h3>
+                <div class="recipe-card" id="recipe-card">
+                    <div class="recipe-benefits" id="recipe-benefits">
+                        <!-- Dynamic content -->
+                    </div>
+                    <h4>Ingredients Needed</h4>
+                    <ul class="recipe-ingredients" id="recipe-ingredients">
+                        <!-- Dynamic content -->
+                    </ul>
+                    <h4>Preparation Steps</h4>
+                    <ol class="recipe-steps" id="recipe-steps">
+                        <!-- Dynamic content -->
+                    </ol>
+                    <button class="btn btn-outline btn-small" id="bookmark-recipe-btn">📖 Bookmark Recipe</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <section id="dashboard-page" class="page">
+            <div class="dashboard-header">
+                <h2>Your Dashboard</h2>
+                <div class="dashboard-tabs">
+                    <button class="tab-btn active" data-tab="history">Scan History</button>
+                    <button class="tab-btn" data-tab="saved">Saved Products</button>
+                    <button class="tab-btn" data-tab="recipes">Bookmarked Recipes</button>
+                </div>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <span class="stat-value" id="total-scans">0</span>
+                    <span class="stat-label">Total Scans</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="avg-score">-</span>
+                    <span class="stat-label">Avg Health Score</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="saved-count">0</span>
+                    <span class="stat-label">Saved Products</span>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div id="history-tab" class="tab-content active">
+                    <div class="history-list" id="scan-history-list">
+                        <!-- Dynamic content -->
+                    </div>
+                    <div class="empty-state" id="history-empty">
+                        <span class="empty-icon">📋</span>
+                        <p>No scan history yet. Start scanning!</p>
+                    </div>
+                </div>
+
+                <div id="saved-tab" class="tab-content">
+                    <div class="saved-list" id="saved-products-list">
+                        <!-- Dynamic content -->
+                    </div>
+                    <div class="empty-state" id="saved-empty">
+                        <span class="empty-icon">💾</span>
+                        <p>No saved products yet.</p>
+                    </div>
+                </div>
+
+                <div id="recipes-tab" class="tab-content">
+                    <div class="recipes-list" id="bookmarked-recipes-list">
+                        <!-- Dynamic content -->
+                    </div>
+                    <div class="empty-state" id="recipes-empty">
+                        <span class="empty-icon">📖</span>
+                        <p>No bookmarked recipes yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Compare Page -->
+        <section id="compare-page" class="page">
+            <div class="compare-header">
+                <h2>Compare Products</h2>
+                <p>Add up to 3 products to compare their health scores and nutritional values</p>
+            </div>
+
+            <div class="compare-input-section">
+                <div class="compare-input-group">
+                    <input type="text" class="compare-barcode-input" placeholder="Enter barcode #1" data-index="0">
+                    <button class="btn btn-primary compare-search-btn" data-index="0">Add</button>
+                </div>
+                <div class="compare-input-group">
+                    <input type="text" class="compare-barcode-input" placeholder="Enter barcode #2" data-index="1">
+                    <button class="btn btn-primary compare-search-btn" data-index="1">Add</button>
+                </div>
+                <div class="compare-input-group">
+                    <input type="text" class="compare-barcode-input" placeholder="Enter barcode #3" data-index="2">
+                    <button class="btn btn-primary compare-search-btn" data-index="2">Add</button>
+                </div>
+            </div>
+
+            <div id="compare-results" class="compare-results hidden">
+                <div class="compare-table-wrapper">
+                    <table class="compare-table" id="compare-table">
+                        <thead id="compare-table-head">
+                            <!-- Dynamic content -->
+                        </thead>
+                        <tbody id="compare-table-body">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="compare-recommendation" id="compare-recommendation">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="compare-actions">
+                    <button class="btn btn-outline" id="clear-compare-btn">Clear Comparison</button>
+                </div>
+            </div>
+
+            <div class="empty-state" id="compare-empty">
+                <span class="empty-icon">⚖️</span>
+                <p>Add at least 2 product barcodes above to compare</p>
+            </div>
+        </section>
+        <!-- Barcode Page -->
+        <section id="barcode-page" class="page">
+            <div class="barcode-header">
+                <h2>Barcode Scanner</h2>
+                <p>Scan a product barcode to get instant nutritional analysis and health ratings</p>
+            </div>
+            <div class="scan-card" id="barcode-scan-card">
+                <div class="scan-icon">📷</div>
+                <h3>Enter Barcode</h3>
+                <p>Use the Open Food Facts database to decode your product</p>
+                <div class="barcode-input-group">
+                    <input type="text" id="barcode-input" placeholder="Enter barcode number (e.g., 7622210449283)" class="input-field">
+                    <button class="btn btn-primary" id="scan-barcode-btn">Scan Product</button>
+                </div>
+                <p class="helper-text">Examples: 7622210449283 (Nutella), 5000159407168 (Maggi)</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p class="loading-text" id="loading-text">Analyzing...</p>
+    </div>
+
+
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
